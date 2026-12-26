@@ -69,3 +69,16 @@ test('Bremst Google den Kalender, klappt das Einrichten trotzdem', () => {
   const h = google(); h.bremse(99); h.ctx.einrichten(); assert.ok(h.props.SCHLUESSEL); assert.equal(h.termine().length, 0);
   h.bremse(0); h.ctx.nachts(); assert.equal(h.termine().length, 3);
 });
+test('Einrichten räumt doppelte Termine auf und lässt fremde in Ruhe', () => {
+  const g = neu(); g.props.TERMINE = '{}'; g.ctx.planeMorgens();
+  assert.equal(g.termine().length, 6);
+  g.js("CalendarApp.getDefaultCalendar().createEvent('Zahnarzt', new Date(Date.now() + 9e6), new Date(Date.now() + 1e7))");
+  g.ctx.testMitteilung();
+  g.ctx.einrichten();
+  assert.equal(g.termine().length, 4); assert.ok(g.termine().some((t) => t.endsWith('Zahnarzt')));
+});
+test('Einrichten mitten am Tag behält die Feierabend-Erinnerung', () => {
+  const g = neu(); g.stelle('2027-01-14T08:00'); g.post({ aktion: 'tag', tag: T('07:45'), basis: '' });
+  g.ctx.einrichten();
+  assert.equal(g.termine().filter((t) => t.includes('15:25 8 Stunden erreicht')).length, 1);
+});

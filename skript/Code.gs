@@ -123,6 +123,8 @@ const FORMATE = {
   Pausen: ['dd.mm.yyyy', '@', 'hh:mm', 'hh:mm'],
   Abwesenheit: ['dd.mm.yyyy', 'dd.mm.yyyy', '@']
 };
+const TITEL = { morgen: 'Schon angefangen? Arbeitsbeginn stempeln', feierabend: '8 Stunden erreicht', vergessen: 'Arbeitest du noch? Arbeitsende stempeln' };
+const TESTTITEL = ['Test 1: normale Erinnerung', 'Test 2: verschobene Erinnerung'];
 const ARTNAME = { mittag: 'Mittagspause', paeuschen: 'Päuschen' };
 
 function onOpen() {
@@ -134,6 +136,12 @@ function onOpen() {
 }
 
 function einrichten() {
+  const sperre = LockService.getScriptLock(); // zwei Läufe gleichzeitig würden Termine doppelt anlegen
+  sperre.waitLock(60000);
+  try { richteEin(); } finally { sperre.releaseLock(); }
+}
+
+function richteEin() {
   const mappe = SpreadsheetApp.getActiveSpreadsheet();
   mappe.setSpreadsheetTimeZone(ZONE);
   const props = PropertiesService.getScriptProperties();
@@ -143,7 +151,11 @@ function einrichten() {
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('nachts').timeBased().everyDays(1).atHour(3).inTimezone(ZONE).create();
   let text = 'Fertig. Weiter mit "2. Mitteilung testen".';
-  try { planeMorgens(); } catch (err) { text = 'Eingerichtet. Google bremst den Kalender gerade, die Morgen-Erinnerungen werden heute Nacht nachgeholt.'; }
+  try {
+    raeumeKalenderAuf();
+    planeMorgens();
+    leseTage(heuteIso()).filter((t) => t.datum === heuteIso()).forEach(planeHeute);
+  } catch (err) { text = 'Eingerichtet, aber Google bremst den Kalender gerade. Bitte in einer Stunde noch einmal "1. Einrichten" wählen.'; }
   mappe.toast(text, 'Arbeitszeit', 15);
 }
 
@@ -170,8 +182,8 @@ function testMitteilung() {
     t.addPopupReminder(5);
     return t;
   };
-  neu('Test 1: normale Erinnerung', 8);
-  const zwei = neu('Test 2: verschobene Erinnerung', 60);
+  neu(TESTTITEL[0], 8);
+  const zwei = neu(TESTTITEL[1], 60);
   Utilities.sleep(15000);
   zwei.setTime(new Date(jetzt + 10 * min), new Date(jetzt + 15 * min));
 }
@@ -380,6 +392,15 @@ function loescheTermin(liste, name) {
   delete liste[name];
 }
 
+// Löscht ab heute alle Termine, die dieses Skript angelegt hat, auch doppelte
+function raeumeKalenderAuf() {
+  const eigene = [TITEL.morgen, TITEL.feierabend, TITEL.vergessen].concat(TESTTITEL), ab = zeitpunkt(heuteIso(), 0);
+  CalendarApp.getDefaultCalendar().getEvents(ab, new Date(ab.getTime() + 60 * 86400000))
+    .filter((t) => eigene.indexOf(t.getTitle()) >= 0)
+    .forEach((t) => { geduldig(() => t.deleteEvent()); Utilities.sleep(500); });
+  merke({});
+}
+
 function planeHeute(tag) {
   const heute = heuteIso();
   if (tag.datum !== heute) return;
@@ -394,8 +415,8 @@ function planeHeute(tag) {
     // Läuft gerade eine Mittagspause, vorerst mit 30 Minuten rechnen
     const plan = { datum: tag.datum, beginn: tag.beginn, ende: '', pausen: tag.pausen.map((p) => ({ art: p.art, von: p.von, bis: p.bis || alsUhrzeit(inMinuten(p.von) + 30) })) };
     const ziel = stand(plan, 1439).ziel;
-    setzeTermin(liste, 'feierabend', heute, ziel, '8 Stunden erreicht', VORLAUF);
-    setzeTermin(liste, 'vergessen', heute, ziel + VERGESSEN - SOLL + 5, 'Arbeitest du noch? Arbeitsende stempeln', 5);
+    setzeTermin(liste, 'feierabend', heute, ziel, TITEL.feierabend, VORLAUF);
+    setzeTermin(liste, 'vergessen', heute, ziel + VERGESSEN - SOLL + 5, TITEL.vergessen, 5);
   } finally { merke(liste); }
 }
 
@@ -409,7 +430,7 @@ function planeMorgens() {
       if (freiGrund(iso, frei) || (i === 0 && gestempelt)) loescheTermin(liste, name);
       else if (angelegt < 3) {
         const neu = !liste[name];
-        setzeTermin(liste, name, iso, inMinuten(MORGENS) + 5, 'Schon angefangen? Arbeitsbeginn stempeln', 5);
+        setzeTermin(liste, name, iso, inMinuten(MORGENS) + 5, TITEL.morgen, 5);
         if (liste[name]) angelegt++;
         if (neu && liste[name]) Utilities.sleep(1000);
       }

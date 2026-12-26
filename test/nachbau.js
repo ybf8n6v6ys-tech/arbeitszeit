@@ -33,9 +33,9 @@ function google() {
     }
   }
   const mappe = { getId: () => 'T', getUrl: () => 'https://docs.google.com/spreadsheets/d/T', setSpreadsheetTimeZone() {}, toast() {}, getSheetByName: (n) => blaetter[n] || null, insertSheet: (n) => (blaetter[n] = new Blatt()) };
-  const termin = (t) => ({ getId: () => t.id, setTime: (a, b) => { t.start = a.getTime(); t.ende = b.getTime(); }, removeAllReminders: () => { t.pop = []; }, addPopupReminder: (m) => { if (m < 5) throw new Error('mind. 5'); t.pop.push(m); }, deleteEvent: () => { delete termine[t.id]; } });
+  const termin = (t) => ({ getId: () => t.id, getTitle: () => t.titel, setTime: (a, b) => { t.start = a.getTime(); t.ende = b.getTime(); }, removeAllReminders: () => { t.pop = []; }, addPopupReminder: (m) => { if (m < 5) throw new Error('mind. 5'); t.pop.push(m); }, deleteEvent: () => { delete termine[t.id]; } });
   let bremse = 0;
-  const kal = { createEvent: (titel, a, b) => { if (bremse-- > 0) throw new Error('zu viele Kalendereinträge'); const t = { id: 'e' + ++nr, titel, start: a.getTime(), ende: b.getTime(), pop: [30] }; termine[t.id] = t; return termin(t); }, getEventById: (id) => termine[id] ? termin(termine[id]) : null };
+  const kal = { createEvent: (titel, a, b) => { if (bremse-- > 0) throw new Error('zu viele Kalendereinträge'); const t = { id: 'e' + ++nr, titel, start: a.getTime(), ende: b.getTime(), pop: [30] }; termine[t.id] = t; return termin(t); }, getEvents: (a, b) => Object.values(termine).filter((t) => t.start < b.getTime() && t.ende > a.getTime()).map(termin), getEventById: (id) => termine[id] ? termin(termine[id]) : null };
   const versatz = 36e5; // Januar: UTC+1
   const ctx = vm.createContext({
     console, Date: Datum, JSON, Math,
