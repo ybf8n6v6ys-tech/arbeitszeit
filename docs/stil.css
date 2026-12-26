@@ -1,0 +1,64 @@
+@font-face { font-family: Barlow; font-weight: 400; src: url(fonts/barlow-400.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 600; src: url(fonts/barlow-600.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 700; src: url(fonts/barlow-700.woff2) format('woff2'); font-display: swap; }
+:root { --grund: #EDF1F5; --tinte: #14202B; --leise: #4A5966; --arbeit: #1F4FD8; --mittag: #F2A33A; --paeuschen: #A9C1F8; --leer: #D3DCE5; }
+* { box-sizing: border-box; }
+html { background: var(--grund); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 17px/24px Barlow, system-ui, sans-serif; color: var(--tinte); }
+body.mittag, html:has(body.mittag) { background: var(--mittag); }
+body.paeuschen, html:has(body.paeuschen) { background: var(--paeuschen); }
+#app { max-width: 430px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;
+  padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 8px); }
+main { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+h1 { margin: 6px 0 4px; font-size: clamp(36px, 12.5vw, 50px); line-height: 1.08; font-weight: 700; letter-spacing: -.02em; }
+h2 { margin: 0; font-size: 22px; line-height: 28px; }
+p { margin: 0; }
+strong { font-weight: 700; }
+.kopf { display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; color: var(--leise); }
+.mittag .kopf, .paeuschen .kopf { color: inherit; }
+.stapel { display: flex; flex-direction: column; gap: 12px; }
+.paar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.zeile { display: flex; justify-content: space-between; gap: 16px; }
+.leise { color: var(--leise); font-size: 16px; }
+button, .knopf { font: 600 19px/24px Barlow, system-ui, sans-serif; min-height: 60px; border: 0; border-radius: 14px; padding: 12px 16px;
+  background: var(--tinte); color: #fff; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
+button:active { opacity: .8; }
+button:disabled { opacity: .55; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--arbeit); outline-offset: 2px; }
+button.m { background: var(--mittag); color: var(--tinte); }
+button.p { background: var(--paeuschen); color: var(--tinte); }
+button.start { min-height: 280px; border-radius: 28px; background: var(--arbeit); font-size: 34px; line-height: 40px; }
+button.weiter { min-height: 92px; border-radius: 18px; font-size: 24px; }
+button.rand, .knopf.rand { background: transparent; color: var(--tinte); border: 2px solid var(--tinte); }
+button.link { min-height: 44px; padding: 0; background: none; color: var(--arbeit); font-size: 18px; justify-content: flex-start; text-align: left; }
+.mittag button.link, .paeuschen button.link { color: var(--tinte); text-decoration: underline; }
+.gross { font-size: clamp(72px, 26vw, 104px); line-height: 1.04; letter-spacing: -.03em; }
+nav { display: grid; grid-template-columns: repeat(3, 1fr); position: sticky; bottom: 0; margin: 0 -24px calc(-8px - env(safe-area-inset-bottom)); padding: 0 24px calc(4px + env(safe-area-inset-bottom)); background: var(--grund); }
+.mittag nav { background: var(--mittag); }
+.paeuschen nav { background: var(--paeuschen); }
+nav button { min-height: 48px; background: none; color: var(--leise); font-size: 17px; }
+nav button[aria-current] { color: var(--arbeit); font-weight: 700; }
+.mittag nav button, .paeuschen nav button { color: var(--tinte); }
+.leiste { position: relative; }
+.balken { position: absolute; left: 0; top: 0; bottom: 0; width: 84px; border-radius: 14px; overflow: hidden; background: var(--leer); }
+.balken i { position: absolute; left: 0; right: 0; }
+.strich { position: absolute; left: 0; right: 0; height: 3px; background: var(--tinte); }
+.marke { position: absolute; left: 108px; right: 0; line-height: 22px; display: flex; justify-content: space-between; gap: 8px; }
+.tag { min-height: 44px; padding: 0; background: none; color: inherit; font: inherit; border-radius: 6px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; text-align: left; }
+.tag .zeile { font-size: 18px; }
+.anteil { height: 14px; border-radius: 4px; background: var(--leer); overflow: hidden; }
+.anteil i { display: block; height: 100%; background: var(--arbeit); }
+.blaettern { display: flex; justify-content: space-between; align-items: center; }
+.blaettern button { min-height: 44px; min-width: 44px; padding: 0; background: none; color: var(--arbeit); font-size: 17px; }
+label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+input, select, textarea { font: 600 18px/24px Barlow, system-ui, sans-serif; color: var(--tinte); background: #fff; border: 2px solid #7A8998; border-radius: 12px; padding: 12px; width: 100%; min-width: 0; min-height: 52px; -webkit-appearance: none; appearance: none; }
+select { padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2314202B' stroke-width='2.5'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
+input[type=date] { padding: 12px 8px; font-size: 17px; }
+textarea { font-weight: 400; font-size: 16px; min-height: 110px; }
+.pause { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 16px; border-top: 2px solid var(--leer); }
+.pause .breit { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.pause select { width: auto; }
+.meldung { background: var(--tinte); color: #fff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.meldung button { color: #fff !important; text-decoration: underline; }
+.eintrag { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 2px solid var(--leer); }
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
